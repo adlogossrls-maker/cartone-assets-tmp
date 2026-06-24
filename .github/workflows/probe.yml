@@ -1,0 +1,22 @@
+name: probe
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe magnific
+        run: |
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 https://www.magnific.com/ || echo "ERR")
+          echo "magnific_homepage=$CODE" > probe_result.txt
+          echo "runner_ip=$(curl -s --max-time 20 https://api.ipify.org || echo NA)" >> probe_result.txt
+          date -u >> probe_result.txt
+      - name: commit
+        run: |
+          git config user.name "probe-bot"
+          git config user.email "probe@local"
+          git add probe_result.txt
+          git commit -m "probe result" || echo "no change"
+          git push
